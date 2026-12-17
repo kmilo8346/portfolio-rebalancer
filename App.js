@@ -94,7 +94,7 @@ export default function App() {
         <Stack.Screen
           name="AddStock"
           component={AddStockModal}
-          options={{ presentation: 'modal', title: 'Add Stock' }}
+          options={{ presentation: 'fullScreenModal', title: 'Add Stock' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
