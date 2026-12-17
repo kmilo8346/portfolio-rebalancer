@@ -1,57 +1,149 @@
-import React from 'react';
-import { SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+const Stack = createNativeStackNavigator();
+
+function Button({ label, onPress, variant = 'primary' }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        variant === 'secondary' && styles.buttonSecondary,
+        variant === 'success' && styles.buttonSuccess,
+        pressed && styles.buttonPressed,
+      ]}
+    >
+      <Text
+        style={[
+          styles.buttonText,
+          variant === 'secondary' && styles.buttonTextSecondary,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function PortfolioScreen({ navigation }) {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Portfolio</Text>
+      <Button
+        label="Go to Rebalance"
+        onPress={() => navigation.navigate('Rebalance')}
+      />
+    </View>
+  );
+}
+
+function RebalanceScreen({ navigation }) {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Rebalance</Text>
+      <View style={styles.actions}>
+        <Button
+          label="Open Add Stock Modal"
+          variant="secondary"
+          onPress={() => navigation.navigate('AddStock')}
+        />
+        <Button
+          label="Go to Review"
+          onPress={() => navigation.navigate('Review')}
+        />
+      </View>
+    </View>
+  );
+}
+
+function ReviewScreen({ navigation }) {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Review</Text>
+      <Button
+        label="Apply Rebalance"
+        variant="success"
+        onPress={() => navigation.popToTop()}
+      />
+    </View>
+  );
+}
+
+function AddStockModal({ navigation }) {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Add Stock</Text>
+      <Button
+        label="Close"
+        variant="secondary"
+        onPress={() => navigation.goBack()}
+      />
+    </View>
+  );
+}
 
 export default function App() {
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.card}>
-        <Text style={styles.badge}>EXPO SNACK</Text>
-        <Text style={styles.title}>Portfolio Rebalancer</Text>
-        <Text style={styles.subtitle}>
-          Proyecto base listo para agregar la lógica de rebalanceo.
-        </Text>
-      </View>
-    </SafeAreaView>
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Portfolio">
+        <Stack.Screen name="Portfolio" component={PortfolioScreen} />
+        <Stack.Screen name="Rebalance" component={RebalanceScreen} />
+        <Stack.Screen name="Review" component={ReviewScreen} />
+        <Stack.Screen
+          name="AddStock"
+          component={AddStockModal}
+          options={{ presentation: 'modal', title: 'Add Stock' }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: '#f5f7fa',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  badge: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1,
-    color: '#2563eb',
-    marginBottom: 8,
-  },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: '#0f172a',
-    marginBottom: 8,
+    marginBottom: 24,
   },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#475569',
+  actions: {
+    width: '100%',
+    maxWidth: 260,
+    gap: 12,
+  },
+  button: {
+    width: '100%',
+    maxWidth: 260,
+    backgroundColor: '#2563eb',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  buttonSecondary: {
+    backgroundColor: '#e2e8f0',
+  },
+  buttonSuccess: {
+    backgroundColor: '#16a34a',
+  },
+  buttonPressed: {
+    opacity: 0.8,
+  },
+  buttonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  buttonTextSecondary: {
+    color: '#0f172a',
   },
 });
