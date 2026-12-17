@@ -6,6 +6,8 @@ Designed to make rebalancing simple and transparent: fine-tune target percentage
 
 To understand the step-by-step logic behind the calculation, see [`algorithm.md`](./algorithm.md).
 
+This project was built using **Devin** (AI). If you want to read the full conversation used to build this system, you can see it in [`ai-conversation.md`](./ai-conversation.md).
+
 ## Run Locally
 
 ### Requirements
