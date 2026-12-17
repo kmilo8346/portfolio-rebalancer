@@ -1,0 +1,123 @@
+import type { Stock } from './types';
+
+function badgeSvg(bg: string, label: string, fg = '#FFFFFF'): string {
+  const fontSize = label.length >= 3 ? 11 : label.length === 2 ? 13 : 17;
+  return `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="${bg}"/><text x="18" y="18" fill="${fg}" font-family="System, -apple-system, BlinkMacSystemFont, sans-serif" font-size="${fontSize}" font-weight="800" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
+}
+
+const META_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17.5" fill="#1A1E2E" stroke="#262B40"/><path d="M11.5 12C8.2 12 6 14.8 6 18.1C6 21.3 8.1 24 10.7 24C13 24 14.8 21.9 18 17.6C21.2 13.3 23 12 25.3 12C27.9 12 30 14.7 30 17.9C30 21.2 27.8 24 24.5 24C22.1 24 20.3 22 18 18.9C15.7 15.8 13.9 12 11.5 12Z" stroke="#1D7BF2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const AAPL_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#1C1C26"/><g transform="translate(6 6)"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" fill="#FFFFFF"/></g></svg>`;
+
+const TSLA_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#1C1C26"/><g transform="translate(6 6)"><path d="M2 4.5C6.5 2.6 17.5 2.6 22 4.5L21 6.2C17 4.6 7 4.6 3 6.2L2 4.5Z" fill="#E31937"/><path d="M4.2 7.6C7.6 6.5 10 6.4 12 8.2C14 6.4 16.4 6.5 19.8 7.6L18.7 9.5C16.8 8.9 15.2 8.8 14.1 9.1L12 21.5L9.9 9.1C8.8 8.8 7.2 8.9 5.3 9.5L4.2 7.6Z" fill="#E31937"/></g></svg>`;
+
+const NVDA_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="9" fill="#76B900"/><g transform="translate(4 8)"><path d="M2 10C6 4 12 2 20 4C15 6 12 8 11 10C13 12 16 13 21 12C17 16 10 17 2 10Z" fill="#0B0B10"/><circle cx="15" cy="9.5" r="2.2" fill="#76B900"/></g></svg>`;
+
+const MSFT_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17.5" fill="#1A1E2E" stroke="#262B40"/><rect x="9" y="9" width="8" height="8" fill="#F25022"/><rect x="19" y="9" width="8" height="8" fill="#7FBA00"/><rect x="9" y="19" width="8" height="8" fill="#00A4EF"/><rect x="19" y="19" width="8" height="8" fill="#FFB900"/></svg>`;
+
+const MA_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#1C1C26"/><circle cx="14" cy="18" r="7" fill="#EB001B"/><circle cx="22" cy="18" r="7" fill="#F79E1B" fill-opacity="0.9"/></svg>`;
+
+const SPOT_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#1DB954"/><path d="M10 14.5C15 13 21.5 13.4 26 15.8M11.2 19C15.4 17.8 20.6 18.1 24.4 20.1M12.4 23.3C15.8 22.4 19.9 22.6 22.9 24.2" stroke="#0B0B10" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+export const INITIAL_STOCKS: Record<string, Stock> = {
+  META: { symbol: 'META', name: 'Meta Platforms', price: 500, iconSvg: META_SVG },
+  AAPL: { symbol: 'AAPL', name: 'Apple', price: 225, iconSvg: AAPL_SVG },
+  TSLA: { symbol: 'TSLA', name: 'Tesla', price: 250, iconSvg: TSLA_SVG },
+  NVDA: { symbol: 'NVDA', name: 'NVIDIA', price: 135, iconSvg: NVDA_SVG },
+  MSFT: { symbol: 'MSFT', name: 'Microsoft', price: 420, iconSvg: MSFT_SVG },
+  AMZN: { symbol: 'AMZN', name: 'Amazon', price: 210, iconSvg: badgeSvg('#FF9900', 'a', '#0B0B10') },
+  GOOGL: { symbol: 'GOOGL', name: 'Alphabet', price: 185, iconSvg: badgeSvg('#2563EB', 'G') },
+  NFLX: { symbol: 'NFLX', name: 'Netflix', price: 890, iconSvg: badgeSvg('#E50914', 'N') },
+  'BRK.B': { symbol: 'BRK.B', name: 'Berkshire Hathaway', price: 460, iconSvg: badgeSvg('#2D3748', 'BH') },
+  V: { symbol: 'V', name: 'Visa', price: 310, iconSvg: badgeSvg('#1A1F71', 'V') },
+  JPM: { symbol: 'JPM', name: 'JPMorgan Chase', price: 245, iconSvg: badgeSvg('#117ACA', 'JP') },
+  WMT: { symbol: 'WMT', name: 'Walmart', price: 92, iconSvg: badgeSvg('#0071CE', 'W') },
+  MA: { symbol: 'MA', name: 'Mastercard', price: 525, iconSvg: MA_SVG },
+  LLY: { symbol: 'LLY', name: 'Eli Lilly', price: 785, iconSvg: badgeSvg('#D52B1E', 'LL') },
+  AVGO: { symbol: 'AVGO', name: 'Broadcom', price: 230, iconSvg: badgeSvg('#CC092F', 'AV') },
+  ORCL: { symbol: 'ORCL', name: 'Oracle', price: 175, iconSvg: badgeSvg('#F80000', 'O') },
+  COST: { symbol: 'COST', name: 'Costco Wholesale', price: 940, iconSvg: badgeSvg('#E31837', 'C') },
+  HD: { symbol: 'HD', name: 'Home Depot', price: 410, iconSvg: badgeSvg('#F96302', 'HD') },
+  PG: { symbol: 'PG', name: 'Procter & Gamble', price: 168, iconSvg: badgeSvg('#003DA5', 'PG') },
+  JNJ: { symbol: 'JNJ', name: 'Johnson & Johnson', price: 152, iconSvg: badgeSvg('#D51900', 'JJ') },
+  ABBV: { symbol: 'ABBV', name: 'AbbVie', price: 178, iconSvg: badgeSvg('#071D49', 'AB') },
+  BAC: { symbol: 'BAC', name: 'Bank of America', price: 45, iconSvg: badgeSvg('#012169', 'BA') },
+  KO: { symbol: 'KO', name: 'Coca-Cola', price: 63, iconSvg: badgeSvg('#F40009', 'KO') },
+  PEP: { symbol: 'PEP', name: 'PepsiCo', price: 154, iconSvg: badgeSvg('#004B93', 'P') },
+  CRM: { symbol: 'CRM', name: 'Salesforce', price: 335, iconSvg: badgeSvg('#00A1E0', 'SF') },
+  AMD: { symbol: 'AMD', name: 'Advanced Micro Devices', price: 128, iconSvg: badgeSvg('#1F2937', 'AM') },
+  ADBE: { symbol: 'ADBE', name: 'Adobe', price: 455, iconSvg: badgeSvg('#FF0000', 'A') },
+  DIS: { symbol: 'DIS', name: 'Walt Disney', price: 112, iconSvg: badgeSvg('#113CCF', 'D') },
+  CSCO: { symbol: 'CSCO', name: 'Cisco Systems', price: 59, iconSvg: badgeSvg('#049FD9', 'CS') },
+  INTC: { symbol: 'INTC', name: 'Intel', price: 21, iconSvg: badgeSvg('#0071C5', 'IN') },
+  QCOM: { symbol: 'QCOM', name: 'Qualcomm', price: 162, iconSvg: badgeSvg('#3253DC', 'Q') },
+  TXN: { symbol: 'TXN', name: 'Texas Instruments', price: 192, iconSvg: badgeSvg('#CC0000', 'TI') },
+  IBM: { symbol: 'IBM', name: 'IBM', price: 224, iconSvg: badgeSvg('#054ADA', 'IB') },
+  NOW: { symbol: 'NOW', name: 'ServiceNow', price: 1050, iconSvg: badgeSvg('#293E40', 'SN') },
+  INTU: { symbol: 'INTU', name: 'Intuit', price: 635, iconSvg: badgeSvg('#0077C5', 'IT') },
+  UBER: { symbol: 'UBER', name: 'Uber Technologies', price: 64, iconSvg: badgeSvg('#27272A', 'U') },
+  SPOT: { symbol: 'SPOT', name: 'Spotify', price: 465, iconSvg: SPOT_SVG },
+  PLTR: { symbol: 'PLTR', name: 'Palantir Technologies', price: 76, iconSvg: badgeSvg('#374151', 'PL') },
+  SHOP: { symbol: 'SHOP', name: 'Shopify', price: 108, iconSvg: badgeSvg('#95BF47', 'S', '#0B0B10') },
+  XYZ: { symbol: 'XYZ', name: 'Block', price: 88, iconSvg: badgeSvg('#18181B', 'BK') },
+  PYPL: { symbol: 'PYPL', name: 'PayPal', price: 86, iconSvg: badgeSvg('#003087', 'PP') },
+  SBUX: { symbol: 'SBUX', name: 'Starbucks', price: 94, iconSvg: badgeSvg('#00704A', 'SB') },
+  NKE: { symbol: 'NKE', name: 'Nike', price: 77, iconSvg: badgeSvg('#3F3F46', 'NK') },
+  MCD: { symbol: 'MCD', name: "McDonald's", price: 292, iconSvg: badgeSvg('#DA291C', 'M') },
+  BA: { symbol: 'BA', name: 'Boeing', price: 176, iconSvg: badgeSvg('#0039A6', 'BO') },
+  CAT: { symbol: 'CAT', name: 'Caterpillar', price: 372, iconSvg: badgeSvg('#FFCD11', 'CA', '#0B0B10') },
+  GE: { symbol: 'GE', name: 'GE Aerospace', price: 172, iconSvg: badgeSvg('#005EB8', 'GE') },
+  LMT: { symbol: 'LMT', name: 'Lockheed Martin', price: 490, iconSvg: badgeSvg('#005DAA', 'LM') },
+  XOM: { symbol: 'XOM', name: 'Exxon Mobil', price: 109, iconSvg: badgeSvg('#ED1C24', 'XM') },
+  CVX: { symbol: 'CVX', name: 'Chevron', price: 148, iconSvg: badgeSvg('#0066B2', 'CV') },
+  COP: { symbol: 'COP', name: 'ConocoPhillips', price: 101, iconSvg: badgeSvg('#C8102E', 'CP') },
+  UNH: { symbol: 'UNH', name: 'UnitedHealth Group', price: 512, iconSvg: badgeSvg('#002677', 'UH') },
+  TMO: { symbol: 'TMO', name: 'Thermo Fisher Scientific', price: 530, iconSvg: badgeSvg('#E31837', 'TF') },
+  MRK: { symbol: 'MRK', name: 'Merck & Co.', price: 100, iconSvg: badgeSvg('#00857C', 'MK') },
+  PFE: { symbol: 'PFE', name: 'Pfizer', price: 26, iconSvg: badgeSvg('#0093D0', 'PF') },
+  ABT: { symbol: 'ABT', name: 'Abbott Laboratories', price: 114, iconSvg: badgeSvg('#009CDE', 'AB') },
+  AMGN: { symbol: 'AMGN', name: 'Amgen', price: 268, iconSvg: badgeSvg('#0063C3', 'AG') },
+  GILD: { symbol: 'GILD', name: 'Gilead Sciences', price: 92, iconSvg: badgeSvg('#C60C30', 'GI') },
+  GS: { symbol: 'GS', name: 'Goldman Sachs', price: 580, iconSvg: badgeSvg('#4B6B94', 'GS') },
+  MS: { symbol: 'MS', name: 'Morgan Stanley', price: 128, iconSvg: badgeSvg('#002B5C', 'MS') },
+  BLK: { symbol: 'BLK', name: 'BlackRock', price: 1025, iconSvg: badgeSvg('#27272A', 'BR') },
+  C: { symbol: 'C', name: 'Citigroup', price: 71, iconSvg: badgeSvg('#003B70', 'C') },
+  WFC: { symbol: 'WFC', name: 'Wells Fargo', price: 72, iconSvg: badgeSvg('#D71E28', 'WF') },
+  AXP: { symbol: 'AXP', name: 'American Express', price: 298, iconSvg: badgeSvg('#006FCF', 'AX') },
+  SCHW: { symbol: 'SCHW', name: 'Charles Schwab', price: 76, iconSvg: badgeSvg('#00A0DF', 'SC') },
+  SPGI: { symbol: 'SPGI', name: 'S&P Global', price: 505, iconSvg: badgeSvg('#D6002A', 'SP') },
+  T: { symbol: 'T', name: 'AT&T', price: 23, iconSvg: badgeSvg('#00A8E0', 'T') },
+  VZ: { symbol: 'VZ', name: 'Verizon', price: 41, iconSvg: badgeSvg('#CD040B', 'VZ') },
+  TMUS: { symbol: 'TMUS', name: 'T-Mobile US', price: 224, iconSvg: badgeSvg('#E20074', 'TM') },
+  CMCSA: { symbol: 'CMCSA', name: 'Comcast', price: 38, iconSvg: badgeSvg('#0072CE', 'CM') },
+  LOW: { symbol: 'LOW', name: "Lowe's", price: 254, iconSvg: badgeSvg('#004990', 'L') },
+  TGT: { symbol: 'TGT', name: 'Target', price: 136, iconSvg: badgeSvg('#CC0000', 'TG') },
+  TJX: { symbol: 'TJX', name: 'TJX Companies', price: 124, iconSvg: badgeSvg('#991B1B', 'TJ') },
+  BKNG: { symbol: 'BKNG', name: 'Booking Holdings', price: 4980, iconSvg: badgeSvg('#003580', 'BK') },
+  ABNB: { symbol: 'ABNB', name: 'Airbnb', price: 134, iconSvg: badgeSvg('#FF5A5F', 'AB') },
+  MAR: { symbol: 'MAR', name: 'Marriott International', price: 282, iconSvg: badgeSvg('#8C1D40', 'MR') },
+  HLT: { symbol: 'HLT', name: 'Hilton Worldwide', price: 250, iconSvg: badgeSvg('#104C97', 'H') },
+  F: { symbol: 'F', name: 'Ford Motor', price: 10, iconSvg: badgeSvg('#003478', 'F') },
+  GM: { symbol: 'GM', name: 'General Motors', price: 54, iconSvg: badgeSvg('#0170CE', 'GM') },
+  RIVN: { symbol: 'RIVN', name: 'Rivian Automotive', price: 14, iconSvg: badgeSvg('#166534', 'RV') },
+  COIN: { symbol: 'COIN', name: 'Coinbase Global', price: 265, iconSvg: badgeSvg('#0052FF', 'CB') },
+  HOOD: { symbol: 'HOOD', name: 'Robinhood Markets', price: 42, iconSvg: badgeSvg('#00C805', 'RH', '#0B0B10') },
+  SNOW: { symbol: 'SNOW', name: 'Snowflake', price: 164, iconSvg: badgeSvg('#29B5E8', 'SN') },
+  NET: { symbol: 'NET', name: 'Cloudflare', price: 112, iconSvg: badgeSvg('#F38020', 'CF') },
+  CRWD: { symbol: 'CRWD', name: 'CrowdStrike', price: 356, iconSvg: badgeSvg('#E01F26', 'CR') },
+  PANW: { symbol: 'PANW', name: 'Palo Alto Networks', price: 188, iconSvg: badgeSvg('#FA582D', 'PA') },
+  DDOG: { symbol: 'DDOG', name: 'Datadog', price: 146, iconSvg: badgeSvg('#632CA6', 'DD') },
+  MDB: { symbol: 'MDB', name: 'MongoDB', price: 245, iconSvg: badgeSvg('#00684A', 'MG') },
+  MELI: { symbol: 'MELI', name: 'MercadoLibre', price: 1780, iconSvg: badgeSvg('#FFE600', 'ML', '#0B0B10') },
+  NU: { symbol: 'NU', name: 'Nu Holdings', price: 12, iconSvg: badgeSvg('#820AD1', 'Nu') },
+  BABA: { symbol: 'BABA', name: 'Alibaba Group', price: 88, iconSvg: badgeSvg('#FF6A00', 'AL') },
+  TSM: { symbol: 'TSM', name: 'Taiwan Semiconductor', price: 198, iconSvg: badgeSvg('#B91C1C', 'TS') },
+  ASML: { symbol: 'ASML', name: 'ASML Holding', price: 715, iconSvg: badgeSvg('#0F238C', 'AS') },
+  ARM: { symbol: 'ARM', name: 'Arm Holdings', price: 138, iconSvg: badgeSvg('#0091BD', 'AR') },
+  MU: { symbol: 'MU', name: 'Micron Technology', price: 94, iconSvg: badgeSvg('#0077C8', 'MU') },
+  AMAT: { symbol: 'AMAT', name: 'Applied Materials', price: 168, iconSvg: badgeSvg('#0077B5', 'AM') },
+  DE: { symbol: 'DE', name: 'Deere & Company', price: 432, iconSvg: badgeSvg('#367C2B', 'DE') },
+  HON: { symbol: 'HON', name: 'Honeywell', price: 226, iconSvg: badgeSvg('#EE3124', 'HN') },
+  SPY: { symbol: 'SPY', name: 'SPDR S&P 500 ETF', price: 595, iconSvg: badgeSvg('#1E3A8A', 'SPY') },
+  QQQ: { symbol: 'QQQ', name: 'Invesco QQQ Trust', price: 518, iconSvg: badgeSvg('#4F46E5', 'QQQ') },
+};
