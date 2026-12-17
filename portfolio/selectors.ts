@@ -118,7 +118,9 @@ export function getRebalanceTotalPercent(draft: RebalanceDraftItem[]): Decimal {
 }
 
 export function getHasRebalanceChanges(items: RebalanceItem[]): boolean {
-  return items.some((item) => !item.targetPercent.eq(item.currentPercent));
+  return items.some(
+    (item) => !item.targetPercent.minus(item.currentPercent).toDecimalPlaces(6).isZero(),
+  );
 }
 
 export function getRebalanceReview(

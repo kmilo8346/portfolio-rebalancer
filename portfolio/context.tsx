@@ -127,7 +127,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
                   ...item,
                   targetPercent: Decimal.min(
                     100,
-                    item.targetPercent.floor().plus(1),
+                    item.targetPercent.toDecimalPlaces(10).floor().plus(1),
                   ),
                 }
               : item,
@@ -145,7 +145,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
                   ...item,
                   targetPercent: Decimal.max(
                     0,
-                    item.targetPercent.ceil().minus(1),
+                    item.targetPercent.toDecimalPlaces(10).ceil().minus(1),
                   ),
                 }
               : item,
