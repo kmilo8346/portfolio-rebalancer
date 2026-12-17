@@ -19,6 +19,15 @@ export type StockSearchItem = Stock & {
   isAdded: boolean;
 };
 
+export type RebalanceOperation = {
+  symbol: string;
+  iconSvg: string;
+  currentPercent: Decimal;
+  targetPercent: Decimal;
+  action: 'buy' | 'sell';
+  amount: number;
+};
+
 export function getPortfolioPositions(
   positions: Position[],
   stocks: Record<string, Stock>,
@@ -110,6 +119,100 @@ export function getRebalanceTotalPercent(draft: RebalanceDraftItem[]): Decimal {
 
 export function getHasRebalanceChanges(items: RebalanceItem[]): boolean {
   return items.some((item) => !item.targetPercent.eq(item.currentPercent));
+}
+
+export function getRebalanceReview(
+  draft: RebalanceDraftItem[],
+  positions: Position[],
+  stocks: Record<string, Stock>,
+): RebalanceOperation[] {
+  const percents = getCurrentPercents(positions, stocks);
+  const positionValues: Record<string, Decimal> = {};
+  let totalValue = new Decimal(0);
+
+  for (const position of positions) {
+    const value = new Decimal(position.quantity).mul(
+      stocks[position.symbol].price,
+    );
+    positionValues[position.symbol] = value;
+    totalValue = totalValue.plus(value);
+  }
+
+  const operations: RebalanceOperation[] = [];
+
+  for (const item of draft) {
+    const stock = stocks[item.symbol];
+    const currentValue = positionValues[stock.symbol] ?? new Decimal(0);
+    const targetValue = totalValue.mul(item.targetPercent).div(100);
+    const diff = targetValue.minus(currentValue);
+
+    if (diff.toDecimalPlaces(6).isZero()) {
+      continue;
+    }
+
+    operations.push({
+      symbol: stock.symbol,
+      iconSvg: stock.iconSvg,
+      currentPercent: percents[stock.symbol] ?? new Decimal(0),
+      targetPercent: item.targetPercent,
+      action: diff.gt(0) ? 'buy' : 'sell',
+      amount: diff.abs().toNumber(),
+    });
+  }
+
+  return operations;
+}
+
+export function applyRebalanceDraft(
+  draft: RebalanceDraftItem[],
+  positions: Position[],
+  stocks: Record<string, Stock>,
+): Position[] {
+  const existingBySymbol: Record<string, Position> = {};
+  let totalValue = new Decimal(0);
+
+  for (const position of positions) {
+    existingBySymbol[position.symbol] = position;
+    totalValue = totalValue.plus(
+      new Decimal(position.quantity).mul(stocks[position.symbol].price),
+    );
+  }
+
+  const nextPositions: Position[] = [];
+
+  for (const item of draft) {
+    if (item.targetPercent.lte(0)) {
+      continue;
+    }
+
+    const stock = stocks[item.symbol];
+    const price = new Decimal(stock.price);
+    const targetValue = totalValue.mul(item.targetPercent).div(100);
+    const newQuantity = targetValue.div(price);
+    const existing = existingBySymbol[stock.symbol];
+
+    let averagePrice = stock.price;
+    if (existing) {
+      if (newQuantity.gt(existing.quantity)) {
+        const boughtQuantity = newQuantity.minus(existing.quantity);
+        averagePrice = new Decimal(existing.quantity)
+          .mul(existing.averagePrice)
+          .plus(boughtQuantity.mul(price))
+          .div(newQuantity)
+          .toNumber();
+      } else {
+        averagePrice = existing.averagePrice;
+      }
+    }
+
+    nextPositions.push({
+      symbol: stock.symbol,
+      quantity: newQuantity.toNumber(),
+      averagePrice,
+    });
+  }
+
+  return nextPositions;
 }
 
 function normalizeSearch(value: string): string {

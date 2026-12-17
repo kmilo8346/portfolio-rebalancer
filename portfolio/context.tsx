@@ -8,15 +8,18 @@ import {
 } from 'react';
 import type { ReactNode } from 'react';
 import {
+  applyRebalanceDraft,
   createRebalanceDraft,
   getAvailableStocks,
   getHasRebalanceChanges,
   getPortfolioPositions,
   getPortfolioTotalValue,
   getRebalanceItems,
+  getRebalanceReview,
   getRebalanceTotalPercent,
   type PortfolioPositionItem,
   type RebalanceItem,
+  type RebalanceOperation,
   type StockSearchItem,
 } from './selectors';
 import { INITIAL_STOCKS } from './stocks';
@@ -29,6 +32,7 @@ type PortfolioContextType = {
   rebalanceItems: RebalanceItem[];
   rebalanceTotalPercent: Decimal;
   hasRebalanceChanges: boolean;
+  rebalanceReview: RebalanceOperation[];
 
   // Functions
   startRebalance: () => void;
@@ -36,6 +40,7 @@ type PortfolioContextType = {
   incrementRebalanceTarget: (symbol: string) => void;
   decrementRebalanceTarget: (symbol: string) => void;
   searchAvailableStocks: (query: string) => StockSearchItem[];
+  applyRebalance: () => void;
 };
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
@@ -44,7 +49,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // Internal state
   const [stocks] = useState<Record<string, Stock>>(INITIAL_STOCKS);
 
-  const [positions] = useState<Position[]>([
+  const [positions, setPositions] = useState<Position[]>([
     {
       symbol: 'TSLA',
       quantity: 10,
@@ -89,6 +94,14 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const hasRebalanceChanges = useMemo(
     () => getHasRebalanceChanges(rebalanceItems),
     [rebalanceItems],
+  );
+
+  const rebalanceReview = useMemo(
+    () =>
+      rebalanceDraft
+        ? getRebalanceReview(rebalanceDraft, positions, stocks)
+        : [],
+    [rebalanceDraft, positions, stocks],
   );
 
   // Functions
@@ -146,6 +159,14 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [stocks, rebalanceDraft],
   );
 
+  const applyRebalance = useCallback(() => {
+    if (!rebalanceDraft) {
+      return;
+    }
+    setPositions((prev) => applyRebalanceDraft(rebalanceDraft, prev, stocks));
+    setRebalanceDraft(null);
+  }, [rebalanceDraft, stocks]);
+
   // Public API
   return (
     <PortfolioContext.Provider
@@ -156,6 +177,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         rebalanceItems,
         rebalanceTotalPercent,
         hasRebalanceChanges,
+        rebalanceReview,
 
         // Functions
         startRebalance,
@@ -163,6 +185,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         incrementRebalanceTarget,
         decrementRebalanceTarget,
         searchAvailableStocks,
+        applyRebalance,
       }}
     >
       {children}
