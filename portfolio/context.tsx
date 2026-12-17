@@ -17,10 +17,12 @@ import {
   getRebalanceItems,
   getRebalanceReview,
   getRebalanceTotalPercent,
-  type PortfolioPositionItem,
-  type RebalanceItem,
-  type RebalanceOperation,
-  type StockSearchItem,
+} from './selectors';
+import type {
+  PortfolioPositionItem,
+  RebalanceItem,
+  RebalanceOperation,
+  StockSearchItem,
 } from './selectors';
 import { INITIAL_STOCKS } from './stocks';
 import type { Position, RebalanceDraftItem, Stock } from './types';
@@ -45,7 +47,7 @@ type PortfolioContextType = {
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
 
-export function PortfolioProvider({ children }: { children: ReactNode }) {
+export function PortfolioProvider({ children }: { children?: ReactNode }) {
   // Internal state
   const [stocks] = useState<Record<string, Stock>>(INITIAL_STOCKS);
 
