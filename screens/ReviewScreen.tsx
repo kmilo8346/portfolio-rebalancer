@@ -233,19 +233,19 @@ const styles = StyleSheet.create({
   },
   colAsset: {
     flex: 1,
-    minWidth: 74,
+    minWidth: 66,
   },
   colActual: {
-    width: 46,
+    width: 44,
     textAlign: 'right',
   },
   colTarget: {
-    width: 58,
+    width: 54,
     textAlign: 'right',
   },
   colOp: {
     flex: 1.2,
-    minWidth: 112,
+    minWidth: 88,
     maxWidth: 132,
     textAlign: 'center',
   },
