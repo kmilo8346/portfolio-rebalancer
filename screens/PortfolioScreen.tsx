@@ -16,7 +16,8 @@ import { formatCurrency } from '../lib/formatters';
 type Props = NativeStackScreenProps<RootStackParamList, 'Portfolio'>;
 
 export default function PortfolioScreen({ navigation }: Props) {
-  const { portfolioPositions, portfolioTotals } = usePortfolio();
+  const { portfolioPositions, portfolioTotals, startRebalance } =
+    usePortfolio();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -85,7 +86,10 @@ export default function PortfolioScreen({ navigation }: Props) {
 
       <View style={styles.footer}>
         <Pressable
-          onPress={() => navigation.navigate('Rebalance')}
+          onPress={() => {
+            startRebalance();
+            navigation.navigate('Rebalance');
+          }}
           style={({ pressed }) => [
             styles.rebalanceButton,
             pressed && styles.rebalanceButtonPressed,

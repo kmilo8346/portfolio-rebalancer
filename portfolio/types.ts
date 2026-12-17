@@ -1,3 +1,5 @@
+import type Decimal from 'decimal.js';
+
 export type Stock = {
   symbol: string;
   name: string;
@@ -13,4 +15,9 @@ export type Position = {
 
 export type Portfolio = {
   cash: number;
+};
+
+export type RebalanceDraftItem = {
+  symbol: string;
+  targetPercent: Decimal;
 };

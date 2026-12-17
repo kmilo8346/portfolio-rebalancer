@@ -1,25 +1,51 @@
-import { createContext, useContext, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { INITIAL_STOCKS } from './stocks';
+import Decimal from 'decimal.js';
 import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
+import type { ReactNode } from 'react';
+import {
+  createRebalanceDraft,
+  getAvailableStocks,
   getPortfolioPositions,
   getPortfolioTotals,
+  getRebalanceItems,
+  getRebalanceTotalPercent,
   type PortfolioPositionItem,
   type PortfolioTotals,
+  type RebalanceItem,
+  type StockSearchItem,
 } from './selectors';
-import type { Portfolio, Position, Stock } from './types';
+import { INITIAL_STOCKS } from './stocks';
+import type {
+  Portfolio,
+  Position,
+  RebalanceDraftItem,
+  Stock,
+} from './types';
 
 type PortfolioContextType = {
-  portfolio: Portfolio;
-  positions: Position[];
-  stocks: Record<string, Stock>;
+  // Derived data
   portfolioPositions: PortfolioPositionItem[];
   portfolioTotals: PortfolioTotals;
+  rebalanceItems: RebalanceItem[];
+  rebalanceTotalPercent: Decimal;
+
+  // Functions
+  startRebalance: () => void;
+  addRebalanceStock: (symbol: string) => void;
+  incrementRebalanceTarget: (symbol: string) => void;
+  decrementRebalanceTarget: (symbol: string) => void;
+  searchAvailableStocks: (query: string) => StockSearchItem[];
 };
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
+  // Internal state
   const [portfolio] = useState<Portfolio>({
     cash: 1000,
   });
@@ -39,6 +65,11 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     },
   ]);
 
+  const [rebalanceDraft, setRebalanceDraft] = useState<
+    RebalanceDraftItem[] | null
+  >(null);
+
+  // Derived data
   const portfolioPositions = useMemo(
     () => getPortfolioPositions(positions, stocks),
     [positions, stocks],
@@ -49,14 +80,91 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [positions, stocks, portfolio],
   );
 
+  const rebalanceItems = useMemo(
+    () =>
+      rebalanceDraft
+        ? getRebalanceItems(rebalanceDraft, positions, stocks)
+        : [],
+    [rebalanceDraft, positions, stocks],
+  );
+
+  const rebalanceTotalPercent = useMemo(
+    () =>
+      rebalanceDraft ? getRebalanceTotalPercent(rebalanceDraft) : new Decimal(0),
+    [rebalanceDraft],
+  );
+
+  // Functions
+  const startRebalance = useCallback(() => {
+    setRebalanceDraft(createRebalanceDraft(positions, stocks));
+  }, [positions, stocks]);
+
+  const addRebalanceStock = useCallback((symbol: string) => {
+    setRebalanceDraft((prev) => {
+      if (!prev || prev.some((item) => item.symbol === symbol)) {
+        return prev;
+      }
+      return [...prev, { symbol, targetPercent: new Decimal(0) }];
+    });
+  }, []);
+
+  const incrementRebalanceTarget = useCallback((symbol: string) => {
+    setRebalanceDraft((prev) =>
+      prev
+        ? prev.map((item) =>
+            item.symbol === symbol
+              ? {
+                  ...item,
+                  targetPercent: Decimal.min(
+                    100,
+                    item.targetPercent.floor().plus(1),
+                  ),
+                }
+              : item,
+          )
+        : prev,
+    );
+  }, []);
+
+  const decrementRebalanceTarget = useCallback((symbol: string) => {
+    setRebalanceDraft((prev) =>
+      prev
+        ? prev.map((item) =>
+            item.symbol === symbol
+              ? {
+                  ...item,
+                  targetPercent: Decimal.max(
+                    0,
+                    item.targetPercent.ceil().minus(1),
+                  ),
+                }
+              : item,
+          )
+        : prev,
+    );
+  }, []);
+
+  const searchAvailableStocks = useCallback(
+    (query: string) => getAvailableStocks(stocks, rebalanceDraft, query),
+    [stocks, rebalanceDraft],
+  );
+
+  // Public API
   return (
     <PortfolioContext.Provider
       value={{
-        portfolio,
-        stocks,
-        positions,
+        // Derived data
         portfolioPositions,
         portfolioTotals,
+        rebalanceItems,
+        rebalanceTotalPercent,
+
+        // Functions
+        startRebalance,
+        addRebalanceStock,
+        incrementRebalanceTarget,
+        decrementRebalanceTarget,
+        searchAvailableStocks,
       }}
     >
       {children}
