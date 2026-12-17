@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B0B10',
   },
   portfolioContent: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     paddingTop: 28,
     paddingBottom: 40,
   },
@@ -283,11 +283,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   colAsset: {
-    flex: 1.15,
+    flex: 1.05,
   },
   colValue: {
     flex: 1,
     textAlign: 'right',
+    paddingRight: 10,
   },
   colInvested: {
     flex: 1,
@@ -298,20 +299,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   assetIconWrap: {
-    width: 30,
+    width: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 8,
   },
   assetSymbol: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
     letterSpacing: 0.2,
   },
   amountText: {
     color: '#F1F1F6',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '400',
     fontVariant: ['tabular-nums'],
   },
