@@ -1,21 +1,11 @@
 import Decimal from 'decimal.js';
-import type {
-  Portfolio,
-  Position,
-  RebalanceDraftItem,
-  Stock,
-} from './types';
+import type { Position, RebalanceDraftItem, Stock } from './types';
 
 export type PortfolioPositionItem = {
   symbol: string;
   iconSvg: string;
   currentValue: number;
   investedValue: number;
-};
-
-export type PortfolioTotals = {
-  totalValue: number;
-  cash: number;
 };
 
 export type RebalanceItem = {
@@ -45,20 +35,14 @@ export function getPortfolioPositions(
   });
 }
 
-export function getPortfolioTotals(
+export function getPortfolioTotalValue(
   positions: Position[],
   stocks: Record<string, Stock>,
-  portfolio: Portfolio,
-): PortfolioTotals {
-  const totalValue = positions.reduce(
+): number {
+  return positions.reduce(
     (sum, position) => sum + position.quantity * stocks[position.symbol].price,
     0,
   );
-
-  return {
-    totalValue,
-    cash: portfolio.cash,
-  };
 }
 
 function getCurrentPercents(
@@ -122,6 +106,10 @@ export function getRebalanceTotalPercent(draft: RebalanceDraftItem[]): Decimal {
     (sum, item) => sum.plus(item.targetPercent),
     new Decimal(0),
   );
+}
+
+export function getHasRebalanceChanges(items: RebalanceItem[]): boolean {
+  return items.some((item) => !item.targetPercent.eq(item.currentPercent));
 }
 
 function normalizeSearch(value: string): string {

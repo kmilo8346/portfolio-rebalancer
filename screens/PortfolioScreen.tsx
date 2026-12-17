@@ -16,7 +16,7 @@ import { formatCurrency } from '../lib/formatters';
 type Props = NativeStackScreenProps<RootStackParamList, 'Portfolio'>;
 
 export default function PortfolioScreen({ navigation }: Props) {
-  const { portfolioPositions, portfolioTotals, startRebalance } =
+  const { portfolioPositions, portfolioTotalValue, startRebalance } =
     usePortfolio();
 
   return (
@@ -32,19 +32,7 @@ export default function PortfolioScreen({ navigation }: Props) {
         <View style={styles.summary}>
           <Text style={styles.summaryLabel}>Valor actual</Text>
           <Text style={styles.summaryValue}>
-            {formatCurrency(portfolioTotals.totalValue)}
-          </Text>
-        </View>
-
-        <View style={styles.cashCard}>
-          <View style={styles.cashLeft}>
-            <View style={styles.cashIconWrap}>
-              <Text style={styles.cashIconText}>$</Text>
-            </View>
-            <Text style={styles.cashLabel}>Cash disponible</Text>
-          </View>
-          <Text style={styles.cashValue}>
-            {formatCurrency(portfolioTotals.cash)}
+            {formatCurrency(portfolioTotalValue)}
           </Text>
         </View>
 
@@ -144,7 +132,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   summary: {
-    marginBottom: 18,
+    marginBottom: 28,
   },
   summaryLabel: {
     color: '#A1A1B5',
@@ -157,47 +145,6 @@ const styles = StyleSheet.create({
     fontSize: 40,
     fontWeight: '700',
     letterSpacing: -1,
-    fontVariant: ['tabular-nums'],
-  },
-  cashCard: {
-    backgroundColor: '#13131A',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#232330',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginBottom: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cashLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  cashIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#133627',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cashIconText: {
-    color: '#3FE08D',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  cashLabel: {
-    color: '#B5B5C7',
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  cashValue: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   table: {

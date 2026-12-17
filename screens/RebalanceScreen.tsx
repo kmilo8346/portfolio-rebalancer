@@ -19,10 +19,12 @@ export default function RebalanceScreen({ navigation }: Props) {
   const {
     rebalanceItems,
     rebalanceTotalPercent,
+    hasRebalanceChanges,
     incrementRebalanceTarget,
     decrementRebalanceTarget,
   } = usePortfolio();
   const isTotalValid = rebalanceTotalPercent.toDecimalPlaces(10).eq(100);
+  const canReview = isTotalValid && hasRebalanceChanges;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -141,17 +143,17 @@ export default function RebalanceScreen({ navigation }: Props) {
 
         <Pressable
           onPress={() => navigation.navigate('Review')}
-          disabled={!isTotalValid}
+          disabled={!canReview}
           style={({ pressed }) => [
             styles.reviewButton,
-            isTotalValid && styles.reviewButtonValid,
-            pressed && isTotalValid && styles.buttonPressed,
+            canReview && styles.reviewButtonValid,
+            pressed && canReview && styles.buttonPressed,
           ]}
         >
           <Text
             style={[
               styles.reviewButtonText,
-              isTotalValid && styles.reviewButtonTextValid,
+              canReview && styles.reviewButtonTextValid,
             ]}
           >
             Revisar cambios

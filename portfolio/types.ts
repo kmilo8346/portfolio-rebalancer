@@ -13,10 +13,6 @@ export type Position = {
   averagePrice: number;
 };
 
-export type Portfolio = {
-  cash: number;
-};
-
 export type RebalanceDraftItem = {
   symbol: string;
   targetPercent: Decimal;

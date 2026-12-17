@@ -10,29 +10,25 @@ import type { ReactNode } from 'react';
 import {
   createRebalanceDraft,
   getAvailableStocks,
+  getHasRebalanceChanges,
   getPortfolioPositions,
-  getPortfolioTotals,
+  getPortfolioTotalValue,
   getRebalanceItems,
   getRebalanceTotalPercent,
   type PortfolioPositionItem,
-  type PortfolioTotals,
   type RebalanceItem,
   type StockSearchItem,
 } from './selectors';
 import { INITIAL_STOCKS } from './stocks';
-import type {
-  Portfolio,
-  Position,
-  RebalanceDraftItem,
-  Stock,
-} from './types';
+import type { Position, RebalanceDraftItem, Stock } from './types';
 
 type PortfolioContextType = {
   // Derived data
   portfolioPositions: PortfolioPositionItem[];
-  portfolioTotals: PortfolioTotals;
+  portfolioTotalValue: number;
   rebalanceItems: RebalanceItem[];
   rebalanceTotalPercent: Decimal;
+  hasRebalanceChanges: boolean;
 
   // Functions
   startRebalance: () => void;
@@ -46,10 +42,6 @@ const PortfolioContext = createContext<PortfolioContextType | null>(null);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   // Internal state
-  const [portfolio] = useState<Portfolio>({
-    cash: 1000,
-  });
-
   const [stocks] = useState<Record<string, Stock>>(INITIAL_STOCKS);
 
   const [positions] = useState<Position[]>([
@@ -75,9 +67,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [positions, stocks],
   );
 
-  const portfolioTotals = useMemo(
-    () => getPortfolioTotals(positions, stocks, portfolio),
-    [positions, stocks, portfolio],
+  const portfolioTotalValue = useMemo(
+    () => getPortfolioTotalValue(positions, stocks),
+    [positions, stocks],
   );
 
   const rebalanceItems = useMemo(
@@ -92,6 +84,11 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     () =>
       rebalanceDraft ? getRebalanceTotalPercent(rebalanceDraft) : new Decimal(0),
     [rebalanceDraft],
+  );
+
+  const hasRebalanceChanges = useMemo(
+    () => getHasRebalanceChanges(rebalanceItems),
+    [rebalanceItems],
   );
 
   // Functions
@@ -155,9 +152,10 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       value={{
         // Derived data
         portfolioPositions,
-        portfolioTotals,
+        portfolioTotalValue,
         rebalanceItems,
         rebalanceTotalPercent,
+        hasRebalanceChanges,
 
         // Functions
         startRebalance,
